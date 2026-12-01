@@ -1,0 +1,70 @@
+/**
+ * GENERATED / synced with Figma `_palette`.
+ * Required so semantic aliases like var(--blue-500) resolve.
+ * When TDR Variables Export includes `_palette` in the same dump as `colors`,
+ * you can fold these hex values into `variables.css` and delete this file.
+ */
+
+:root {
+  --base-white: #ffffff;
+  --blue-50: #f3f7fd;
+  --blue-100: #dce8f9;
+  --blue-200: #cbddf6;
+  --blue-300: #85aeea;
+  --blue-400: #0b5ed6;
+  --blue-500: #094bab;
+  --blue-600: #073c89;
+  --blue-700: #062f6b;
+  --blue-800: #031a3c;
+  --blue-900: #020e20;
+  --cyan-50: #f2f8fb;
+  --cyan-100: #d9ebf2;
+  --cyan-200: #c5e0ec;
+  --cyan-300: #66aecd;
+  --cyan-400: #0078ab;
+  --cyan-500: #006089;
+  --cyan-600: #004d6d;
+  --cyan-700: #003c56;
+  --cyan-800: #002230;
+  --cyan-900: #00121a;
+  --green-50: #f2f9f7;
+  --green-100: #d9ede7;
+  --green-200: #c5e3da;
+  --green-300: #7cc0ab;
+  --green-400: #01855d;
+  --green-500: #016a4a;
+  --green-600: #01553c;
+  --green-700: #01432f;
+  --green-800: #00251a;
+  --green-900: #00140e;
+  --grey-50: #f7f8f9;
+  --grey-100: #e7eaec;
+  --grey-200: #dde0e4;
+  --grey-300: #b2b9c2;
+  --grey-400: #627083;
+  --grey-500: #4e5a69;
+  --grey-600: #3f4854;
+  --grey-700: #313842;
+  --grey-800: #1b1f25;
+  --grey-900: #0f1114;
+  --pink-50: #fdf3f7;
+  --pink-100: #f9dae6;
+  --pink-200: #f7cadb;
+  --pink-300: #ec83ab;
+  --pink-400: #d90757;
+  --pink-500: #ae0646;
+  --pink-600: #8b0438;
+  --pink-700: #6d042c;
+  --pink-800: #3d0218;
+  --pink-900: #21010d;
+  --red-50: #fef3f4;
+  --red-100: #fcdbdd;
+  --red-200: #fac7ca;
+  --red-300: #f48a8f;
+  --red-400: #ea111a;
+  --red-500: #bb0e15;
+  --red-600: #960b11;
+  --red-700: #75090d;
+  --red-800: #420507;
+  --red-900: #230304;
+}

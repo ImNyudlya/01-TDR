@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      --bg: var(--figma-color-bg, #ffffff);
+      --bg-secondary: var(--figma-color-bg-secondary, #f5f5f5);
+      --text: var(--figma-color-text, #1e1e1e);
+      --text-secondary: var(--figma-color-text-secondary, #757575);
+      --border: var(--figma-color-border, #e0e0e0);
+      --brand: var(--figma-color-bg-brand, #0d99ff);
+      --brand-text: var(--figma-color-text-onbrand, #ffffff);
+      --danger: #c0362c;
+      --radius: 6px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.35;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .field-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .field-actions button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--brand);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .field-actions button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .collection-list {
+      max-height: 140px;
+      overflow: auto;
+      margin-bottom: 10px;
+      padding: 4px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    .collection-list.empty {
+      padding: 10px 8px;
+      color: var(--text-secondary);
+    }
+
+    .collection-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .collection-item:hover {
+      background: var(--bg-secondary);
+    }
+
+    .collection-item input {
+      margin: 2px 0 0;
+      flex-shrink: 0;
+    }
+
+    .collection-item span {
+      word-break: break-word;
+    }
+
+    .hint {
+      margin: -4px 0 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .status {
+      margin: 0 0 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      min-height: 1.2em;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .status.ok {
+      color: var(--text-secondary);
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 180px;
+      margin-bottom: 10px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-secondary);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      resize: none;
+      white-space: pre;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button.primary {
+      padding: 8px 12px;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--brand);
+      color: var(--brand-text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .copy-feedback {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <h1>Variables Export</h1>
+  <p class="subtitle">COLOR → CSS custom properties (по именам modes)</p>
+
+  <div class="field-label">
+    <span>Коллекции</span>
+    <div class="field-actions">
+      <button type="button" id="selectAll" disabled>Все</button>
+      <button type="button" id="selectNone" disabled>Сбросить</button>
+    </div>
+  </div>
+  <div id="collectionList" class="collection-list empty" role="group" aria-label="Коллекции">
+    Загрузка…
+  </div>
+  <p class="hint">Выберите palette + semantic, чтобы alias вроде <code>var(--grey-100)</code> резолвились в одном CSS.</p>
+
+  <p id="status" class="status" aria-live="polite">Загрузка коллекций…</p>
+
+  <textarea id="css" readonly spellcheck="false" placeholder="CSS появится здесь"></textarea>
+
+  <div class="actions">
+    <button id="copy" class="primary" type="button" disabled>Скопировать</button>
+    <span id="copyFeedback" class="copy-feedback" aria-live="polite"></span>
+  </div>
+
+  <script>
+    const listEl = document.getElementById('collectionList');
+    const selectAllBtn = document.getElementById('selectAll');
+    const selectNoneBtn = document.getElementById('selectNone');
+    const statusEl = document.getElementById('status');
+    const cssEl = document.getElementById('css');
+    const copyBtn = document.getElementById('copy');
+    const copyFeedback = document.getElementById('copyFeedback');
+
+    /** @type {{ id: string, name: string }[]} */
+    let collections = [];
+
+    function setStatus(text, kind) {
+      statusEl.textContent = text || '';
+      statusEl.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    function setCss(text) {
+      cssEl.value = text || '';
+      const has = Boolean(text && text.trim());
+      copyBtn.disabled = !has;
+      copyFeedback.textContent = '';
+    }
+
+    function selectedIds() {
+      return Array.from(listEl.querySelectorAll('input[type="checkbox"]:checked')).map(
+        (el) => el.value
+      );
+    }
+
+    function requestExport() {
+      const ids = selectedIds();
+      if (ids.length === 0) {
+        setCss('');
+        setStatus('Выберите одну или несколько коллекций.', 'ok');
+        return;
+      }
+      setStatus('Экспорт…');
+      parent.postMessage(
+        { pluginMessage: { type: 'select-collections', collectionIds: ids } },
+        '*'
+      );
+    }
+
+    function renderList(list) {
+      collections = list || [];
+      listEl.innerHTML = '';
+
+      if (collections.length === 0) {
+        listEl.classList.add('empty');
+        listEl.textContent = 'Нет коллекций';
+        selectAllBtn.disabled = true;
+        selectNoneBtn.disabled = true;
+        setStatus('В файле нет локальных коллекций переменных.', 'error');
+        setCss('');
+        return;
+      }
+
+      listEl.classList.remove('empty');
+      for (const c of collections) {
+        const label = document.createElement('label');
+        label.className = 'collection-item';
+
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = c.id;
+        input.addEventListener('change', requestExport);
+
+        const span = document.createElement('span');
+        span.textContent = c.name;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        listEl.appendChild(label);
+      }
+
+      selectAllBtn.disabled = false;
+      selectNoneBtn.disabled = false;
+      setStatus('Выберите одну или несколько коллекций.', 'ok');
+      setCss('');
+    }
+
+    selectAllBtn.onclick = () => {
+      listEl.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+        el.checked = true;
+      });
+      requestExport();
+    };
+
+    selectNoneBtn.onclick = () => {
+      listEl.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+        el.checked = false;
+      });
+      requestExport();
+    };
+
+    copyBtn.onclick = async () => {
+      const text = cssEl.value;
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyFeedback.textContent = 'Скопировано';
+      } catch (_err) {
+        cssEl.focus();
+        cssEl.select();
+        copyFeedback.textContent = 'Выделите текст и скопируйте ⌘C';
+      }
+    };
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'collections') {
+        renderList(msg.collections || []);
+        return;
+      }
+
+      if (msg.type === 'css') {
+        setCss(msg.css);
+        if (msg.warning) setStatus(msg.warning, 'ok');
+        else {
+          const n = selectedIds().length;
+          setStatus('Готово · коллекций: ' + n + '.', 'ok');
+        }
+        return;
+      }
+
+      if (msg.type === 'error') {
+        setCss('');
+        setStatus(msg.message || 'Ошибка.', 'error');
+      }
+    };
+
+    parent.postMessage({ pluginMessage: { type: 'ready' } }, '*');
+  </script>
+</body>
+</html>
