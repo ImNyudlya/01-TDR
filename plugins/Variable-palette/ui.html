@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      --bg: var(--figma-color-bg, #ffffff);
+      --bg-secondary: var(--figma-color-bg-secondary, #f5f5f5);
+      --text: var(--figma-color-text, #1e1e1e);
+      --text-secondary: var(--figma-color-text-secondary, #757575);
+      --border: var(--figma-color-border, #e0e0e0);
+      --brand: var(--figma-color-bg-brand, #0d99ff);
+      --brand-text: var(--figma-color-text-onbrand, #ffffff);
+      --danger: #c0362c;
+      --ok: #1b7f4a;
+      --radius: 6px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.35;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .field-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .field-actions button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--brand);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .field-actions button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .collection-list {
+      flex: 0 0 auto;
+      overflow: auto;
+      margin-bottom: 10px;
+      padding: 4px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    #collectionList {
+      min-height: 140px;
+      max-height: 220px;
+    }
+
+    #modeList {
+      min-height: 64px;
+      max-height: 110px;
+    }
+
+    .collection-list.empty {
+      padding: 10px 8px;
+      color: var(--text-secondary);
+    }
+
+    .collection-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .collection-item:hover {
+      background: var(--bg-secondary);
+    }
+
+    .collection-item input {
+      margin: 2px 0 0;
+      flex-shrink: 0;
+    }
+
+    .collection-item span {
+      word-break: break-word;
+    }
+
+    .hint {
+      margin: -2px 0 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .selection-info {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: var(--bg-secondary);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .selection-info[hidden],
+    .diff-panel[hidden] {
+      display: none;
+    }
+
+    .diff-panel {
+      flex: 1 1 auto;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .diff-summary {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .diff-summary.clean { color: var(--ok); }
+    .diff-summary.dirty { color: var(--text); }
+
+    .diff-body {
+      flex: 1 1 auto;
+      min-height: 100px;
+      max-height: 280px;
+      overflow: auto;
+      padding: 10px 12px 12px;
+    }
+
+    .diff-section {
+      margin: 0 0 14px;
+    }
+
+    .diff-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .diff-section-title {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .diff-section-title.add { color: var(--ok); }
+    .diff-section-title.remove { color: var(--danger); }
+    .diff-section-title.update { color: #0b6ec7; }
+
+    .diff-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .diff-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin: 0 0 6px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .diff-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .diff-list li::before {
+      content: '+';
+      flex: 0 0 auto;
+      font-weight: 800;
+      color: var(--ok);
+    }
+
+    .diff-list.remove li::before {
+      content: '−';
+      color: var(--danger);
+    }
+
+    .diff-list.update li::before {
+      content: '~';
+      color: #0b6ec7;
+    }
+
+    .diff-more {
+      margin-top: 8px;
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0b6ec7;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .diff-more:hover {
+      text-decoration: underline;
+    }
+
+    .status {
+      margin: 0 0 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      min-height: 1.2em;
+    }
+
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--text-secondary); }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    button.primary,
+    button.secondary {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      border: none;
+      background: var(--brand);
+      color: var(--brand-text);
+    }
+
+    button.secondary {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button.primary:disabled,
+    button.secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>Variable Palette</h1>
+  <p class="subtitle">Build a color guide on the canvas from COLOR variables</p>
+
+  <div class="field-label">Collection</div>
+  <div id="collectionList" class="collection-list empty" role="radiogroup" aria-label="Collections">
+    Loading…
+  </div>
+  <div class="field-label">
+    <span>Modes</span>
+    <span class="field-actions">
+      <button type="button" id="modesAll">All</button>
+      <button type="button" id="modesNone">None</button>
+    </span>
+  </div>
+  <div id="modeList" class="collection-list empty" role="group" aria-label="Modes">
+    Select a collection
+  </div>
+  <p class="hint">Select a palette frame to update it. Clear selection to create a new palette.</p>
+
+  <div class="panel">
+    <p id="selectionInfo" class="selection-info" hidden></p>
+    <div id="diffPanel" class="diff-panel" hidden>
+      <div id="diffSummary" class="diff-summary clean">Canvas up to date</div>
+      <div id="diffBody" class="diff-body"></div>
+    </div>
+  </div>
+
+  <p id="status" class="status" aria-live="polite">Loading collections…</p>
+
+  <div class="actions">
+    <button id="build" class="primary" type="button" disabled>Create / update palette</button>
+    <button id="syncSelected" class="secondary" type="button" disabled>Update selected canvas</button>
+  </div>
+
+  <script>
+    const listEl = document.getElementById('collectionList');
+    const modeListEl = document.getElementById('modeList');
+    const modesAllBtn = document.getElementById('modesAll');
+    const modesNoneBtn = document.getElementById('modesNone');
+    const statusEl = document.getElementById('status');
+    const buildBtn = document.getElementById('build');
+    const syncSelectedBtn = document.getElementById('syncSelected');
+    const selectionInfoEl = document.getElementById('selectionInfo');
+    const diffPanelEl = document.getElementById('diffPanel');
+    const diffSummaryEl = document.getElementById('diffSummary');
+    const diffBodyEl = document.getElementById('diffBody');
+
+    /** @type {{ id: string, name: string, modes: { modeId: string, name: string }[] }[]} */
+    let collections = [];
+    let busy = false;
+    let canSyncSelected = false;
+    const NAME_PREVIEW = 8;
+
+    function setStatus(text, kind) {
+      statusEl.textContent = text || '';
+      statusEl.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    function selectedId() {
+      const el = listEl.querySelector('input[type="radio"]:checked');
+      return el ? el.value : '';
+    }
+
+    function selectedModeIds() {
+      return Array.from(modeListEl.querySelectorAll('input[type="checkbox"]:checked')).map(
+        (el) => el.value
+      );
+    }
+
+    function syncBuildEnabled() {
+      const hasCollectionModes = Boolean(selectedId()) && selectedModeIds().length > 0;
+      // Create only when no palette canvas is selected.
+      buildBtn.disabled = busy || canSyncSelected || !hasCollectionModes;
+      // Update only when a palette canvas is selected.
+      syncSelectedBtn.disabled = busy || !canSyncSelected;
+
+      buildBtn.classList.toggle('primary', !canSyncSelected);
+      buildBtn.classList.toggle('secondary', canSyncSelected);
+      syncSelectedBtn.classList.toggle('primary', canSyncSelected);
+      syncSelectedBtn.classList.toggle('secondary', !canSyncSelected);
+
+      const hasModes = modeListEl.querySelectorAll('input[type="checkbox"]').length > 0;
+      modesAllBtn.disabled = busy || !hasModes;
+      modesNoneBtn.disabled = busy || !hasModes;
+    }
+
+    function uniqueSorted(names) {
+      return Array.from(new Set(names || [])).sort(function (a, b) {
+        return a.localeCompare(b);
+      });
+    }
+
+    function renderNameList(names, kind) {
+      const wrap = document.createElement('div');
+      wrap.className = 'diff-section';
+
+      const labels = { add: 'Added', remove: 'Removed', update: 'Color updated' };
+      const title = document.createElement('div');
+      title.className = 'diff-section-title ' + kind;
+      title.textContent = (labels[kind] || kind) + ' · ' + names.length;
+      wrap.appendChild(title);
+
+      const list = document.createElement('ul');
+      list.className = 'diff-list' + (kind === 'add' ? '' : ' ' + kind);
+      wrap.appendChild(list);
+
+      let expanded = names.length <= NAME_PREVIEW;
+
+      function paint() {
+        list.innerHTML = '';
+        const shown = expanded ? names : names.slice(0, NAME_PREVIEW);
+        for (const name of shown) {
+          const li = document.createElement('li');
+          li.textContent = name;
+          list.appendChild(li);
+        }
+
+        if (toggleBtn) {
+          if (names.length <= NAME_PREVIEW) {
+            toggleBtn.hidden = true;
+          } else {
+            toggleBtn.hidden = false;
+            toggleBtn.textContent = expanded
+              ? 'Show less'
+              : '+' + (names.length - NAME_PREVIEW) + ' more';
+          }
+        }
+      }
+
+      let toggleBtn = null;
+      if (names.length > NAME_PREVIEW) {
+        toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'diff-more';
+        toggleBtn.addEventListener('click', function () {
+          expanded = !expanded;
+          paint();
+        });
+        wrap.appendChild(toggleBtn);
+      }
+
+      paint();
+      return wrap;
+    }
+
+    function showDiff(toAdd, toRemove, toUpdate, options) {
+      const added = uniqueSorted(toAdd);
+      const removed = uniqueSorted(toRemove);
+      const updated = uniqueSorted(toUpdate);
+      const pending = Boolean(options && options.pending);
+      const hasChanges = added.length > 0 || removed.length > 0 || updated.length > 0;
+
+      if (!hasChanges && !(options && options.force)) {
+        if (pending) {
+          diffPanelEl.hidden = false;
+          diffSummaryEl.className = 'diff-summary clean';
+          diffSummaryEl.textContent = 'Canvas up to date · no pending changes';
+          diffBodyEl.innerHTML = '';
+          const empty = document.createElement('div');
+          empty.className = 'diff-more';
+          empty.textContent = 'Cards match COLOR variables in this collection.';
+          empty.style.cursor = 'default';
+          empty.style.color = 'var(--text-secondary)';
+          empty.style.fontWeight = '400';
+          diffBodyEl.appendChild(empty);
+        } else {
+          diffPanelEl.hidden = true;
+          diffBodyEl.innerHTML = '';
+        }
+        return;
+      }
+
+      diffPanelEl.hidden = false;
+      diffSummaryEl.className = 'diff-summary ' + (hasChanges ? 'dirty' : 'clean');
+      if (!hasChanges) {
+        diffSummaryEl.textContent = pending
+          ? 'Canvas up to date · no pending changes'
+          : 'No variable changes';
+      } else if (pending) {
+        const bits = [];
+        if (added.length) bits.push('+' + added.length + ' to add');
+        if (updated.length) bits.push('~' + updated.length + ' color updates');
+        if (removed.length) bits.push('−' + removed.length + ' to remove');
+        diffSummaryEl.textContent = 'Pending changes · ' + bits.join(' · ');
+      } else {
+        const bits = [];
+        if (added.length) bits.push('+' + added.length + ' added');
+        if (updated.length) bits.push('~' + updated.length + ' color updated');
+        if (removed.length) bits.push('−' + removed.length + ' removed');
+        diffSummaryEl.textContent = 'Last update · ' + bits.join(' · ');
+      }
+
+      diffBodyEl.innerHTML = '';
+      if (added.length) diffBodyEl.appendChild(renderNameList(added, 'add'));
+      if (updated.length) diffBodyEl.appendChild(renderNameList(updated, 'update'));
+      if (removed.length) diffBodyEl.appendChild(renderNameList(removed, 'remove'));
+    }
+
+    function hideDiff() {
+      diffPanelEl.hidden = true;
+      diffBodyEl.innerHTML = '';
+    }
+
+    function renderModes(modes, checkedModeIds) {
+      modeListEl.innerHTML = '';
+      if (!modes || modes.length === 0) {
+        modeListEl.classList.add('empty');
+        modeListEl.textContent = 'No modes';
+        syncBuildEnabled();
+        return;
+      }
+      modeListEl.classList.remove('empty');
+      const checked = checkedModeIds ? new Set(checkedModeIds) : null;
+      for (const mode of modes) {
+        const label = document.createElement('label');
+        label.className = 'collection-item';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = mode.modeId;
+        input.checked = checked ? checked.has(mode.modeId) : true;
+        input.addEventListener('change', syncBuildEnabled);
+        const span = document.createElement('span');
+        span.textContent = mode.name;
+        label.appendChild(input);
+        label.appendChild(span);
+        modeListEl.appendChild(label);
+      }
+      syncBuildEnabled();
+    }
+
+    function selectCollectionAndModes(collectionId, modeIds) {
+      const radio = Array.from(listEl.querySelectorAll('input[type="radio"]')).find(
+        (el) => el.value === collectionId
+      );
+      if (!radio) return;
+      radio.checked = true;
+      const current = collections.find((item) => item.id === collectionId);
+      renderModes(current ? current.modes : [], modeIds);
+    }
+
+    function showSelectionInfo(frames) {
+      if (!frames || frames.length === 0) {
+        selectionInfoEl.hidden = true;
+        selectionInfoEl.textContent = '';
+        hideDiff();
+        return;
+      }
+
+      selectionInfoEl.hidden = false;
+      if (frames.length === 1) {
+        selectionInfoEl.textContent =
+          'Selected canvas · ' + frames[0].collectionName + ' · ' + frames[0].modeName;
+        selectCollectionAndModes(frames[0].collectionId, [frames[0].modeId]);
+        showDiff(
+          frames[0].toAdd || [],
+          frames[0].toRemove || [],
+          frames[0].toUpdate || [],
+          { pending: true, force: true }
+        );
+        return;
+      }
+
+      selectionInfoEl.textContent =
+        'Selected ' + frames.length + ' canvases · ' +
+        frames.map((f) => f.collectionName + ' / ' + f.modeName).join(', ');
+      const collectionIds = Array.from(new Set(frames.map((f) => f.collectionId)));
+      if (collectionIds.length === 1) {
+        selectCollectionAndModes(
+          collectionIds[0],
+          frames.map((f) => f.modeId)
+        );
+      }
+      const multi = frames.length > 1;
+      const toAdd = [];
+      const toRemove = [];
+      const toUpdate = [];
+      frames.forEach(function (f) {
+        const prefix = multi ? (f.modeName + ' · ') : '';
+        (f.toAdd || []).forEach(function (n) { toAdd.push(prefix + n); });
+        (f.toRemove || []).forEach(function (n) { toRemove.push(prefix + n); });
+        (f.toUpdate || []).forEach(function (n) { toUpdate.push(prefix + n); });
+      });
+      showDiff(toAdd, toRemove, toUpdate, { pending: true, force: true });
+    }
+
+    function renderList(list) {
+      collections = list || [];
+      listEl.innerHTML = '';
+
+      if (collections.length === 0) {
+        listEl.classList.add('empty');
+        listEl.textContent = 'No collections';
+        setStatus('No local variable collections in this file.', 'error');
+        syncBuildEnabled();
+        return;
+      }
+
+      listEl.classList.remove('empty');
+      collections.forEach((c, index) => {
+        const label = document.createElement('label');
+        label.className = 'collection-item';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'collection';
+        input.value = c.id;
+        if (index === 0) input.checked = true;
+        input.addEventListener('change', () => {
+          const current = collections.find((item) => item.id === c.id);
+          renderModes(current ? current.modes : []);
+          setStatus('Select modes, then create the palette.', 'ok');
+        });
+
+        const span = document.createElement('span');
+        span.textContent = c.name;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        listEl.appendChild(label);
+      });
+
+      const first = collections[0];
+      renderModes(first ? first.modes : []);
+      setStatus('Select a collection and the modes you need.', 'ok');
+      syncBuildEnabled();
+    }
+
+    modesAllBtn.onclick = () => {
+      modeListEl.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+        el.checked = true;
+      });
+      syncBuildEnabled();
+    };
+
+    modesNoneBtn.onclick = () => {
+      modeListEl.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+        el.checked = false;
+      });
+      syncBuildEnabled();
+    };
+
+    buildBtn.onclick = () => {
+      const id = selectedId();
+      const modeIds = selectedModeIds();
+      if (canSyncSelected || !id || modeIds.length === 0 || busy) return;
+      busy = true;
+      syncBuildEnabled();
+      setStatus('Building palette…');
+      parent.postMessage(
+        { pluginMessage: { type: 'build-palette', collectionId: id, modeIds: modeIds } },
+        '*'
+      );
+    };
+
+    syncSelectedBtn.onclick = () => {
+      if (!canSyncSelected || busy) return;
+      busy = true;
+      syncBuildEnabled();
+      setStatus('Updating selected canvas…');
+      parent.postMessage({ pluginMessage: { type: 'sync-selected' } }, '*');
+    };
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'progress') {
+        setStatus(msg.message || 'Building…', 'ok');
+        return;
+      }
+
+      if (msg.type === 'collections') {
+        busy = false;
+        renderList(msg.collections || []);
+        return;
+      }
+
+      if (msg.type === 'selection') {
+        canSyncSelected = Boolean(msg.canSync);
+        showSelectionInfo(msg.frames || []);
+        syncBuildEnabled();
+        return;
+      }
+
+      if (msg.type === 'result') {
+        busy = false;
+        syncBuildEnabled();
+        const name = msg.collectionName || '';
+        const frames = (msg.frameNames && msg.frameNames.length)
+          ? msg.frameNames.join(', ')
+          : '';
+        const target = msg.scope === 'selected'
+          ? ('Selected · ' + (frames || name))
+          : name;
+        const parts = [];
+        if (msg.created) parts.push('new: ' + msg.created);
+        if (msg.added) parts.push('added: ' + msg.added);
+        if (msg.updated) parts.push('updated: ' + msg.updated);
+        if (msg.removed) parts.push('removed: ' + msg.removed);
+
+        showDiff(
+          msg.addedNames || [],
+          msg.removedNames || [],
+          msg.updatedNames || [],
+          { pending: false, force: true }
+        );
+
+        if (msg.upToDate || (!msg.created && !msg.added && !msg.removed && !msg.updated)) {
+          setStatus(
+            (msg.scope === 'selected' ? 'Canvas up to date · no changes' : 'Up to date · no changes') +
+              (target ? ' · ' + target : '') + '.',
+            'ok'
+          );
+        } else {
+          setStatus(
+            (msg.scope === 'selected' ? 'Canvas updated' : 'Updated') +
+              ' · ' + parts.join(' · ') +
+              (target ? ' · ' + target : '') + '.',
+            'ok'
+          );
+        }
+        return;
+      }
+
+      if (msg.type === 'error') {
+        busy = false;
+        syncBuildEnabled();
+        setStatus(msg.message || 'Error.', 'error');
+      }
+    };
+
+    parent.postMessage({ pluginMessage: { type: 'ready' } }, '*');
+  </script>
+</body>
+</html>
